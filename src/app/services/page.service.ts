@@ -16,7 +16,7 @@ export class PageService {
       return of(this.termsPage);
     }
 
-    return this.http.get<Page>(`${environment.apiUrl}/v1/pages/terms`).pipe(
+    return this.http.get<Page>(`${environment.apiUrl}/v1/pages/pnl-terms`).pipe(
       tap(page => {
         this.termsPage = page;
       })
