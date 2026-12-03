@@ -11,7 +11,6 @@
   [class.gap-2]="!open() && !isCompact()"
   [class.px-5]="!open() && !isCompact()"
   #launcherBtn
-  dir="ltr"
   [style.left.px]="isCompact() ? launcherLeft() : null"
   [style.right]="isCompact() ? 'auto' : null"
   [style.bottom.px]="isCompact() ? launcherBottom() : null"
@@ -166,16 +165,13 @@
               class="w-full rounded-xl border border-slate-300/60 dark:border-gray-600 bg-white dark:bg-slate-900 text-sm text-gray-900 dark:text-slate-50 px-3.5 py-2.5 outline-none focus:border-amber-500 focus:ring-3 focus:ring-amber-400/20"
               dir="ltr"
               type="text"
-              inputmode="numeric"
+              inputmode="tel"
               autocomplete="tel"
               name="live-chat-phone"
               [(ngModel)]="profilePhone"
-              mask="000000000"
-              prefix="09"
-              placeHolderCharacter=""
-              [showMaskTyped]="true"
+              [ngModelOptions]="{standalone: true}"
+              mask="0000000000||00000000000||000000000000||+000000000000"
               [inputTransformFn]="p2e"
-              [dropSpecialCharacters]="false"
               placeholder="شماره موبایل *"
             />
           </div>
@@ -201,7 +197,7 @@
                 </span>
               </div>
             } @else {
-              <div class="flex" [class.justify-end]="isMine(msg)" [class.justify-start]="!isMine(msg)">
+              <div class="flex" [class.justify-start]="isMine(msg)" [class.justify-end]="!isMine(msg)">
                 <div
                   class="max-w-[85%] px-3.5 py-2.5 rounded-2xl text-sm"
                   [class.bg-linear-to-br]="isMine(msg)"

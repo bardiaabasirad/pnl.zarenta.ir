@@ -43,7 +43,16 @@ export class LiveChatWidgetComponent implements OnInit, OnDestroy {
   private readonly injector = inject(Injector);
   private readonly messagesEl = viewChild<ElementRef<HTMLDivElement>>('messagesScroll');
   private readonly launcherBtn = viewChild<ElementRef<HTMLButtonElement>>('launcherBtn');
-  readonly p2e = (value: unknown): string => convertToEnglishNumbersUtil(String(value));
+  /** فقط ارقام فارسی/عربی → انگلیسی؛ بقیه کاراکترها را برای ngx-mask نگه می‌دارد. */
+  readonly p2e = (value: unknown): string => {
+    const map: Record<string, string> = {
+      '۰': '0', '۱': '1', '۲': '2', '۳': '3', '۴': '4',
+      '۵': '5', '۶': '6', '۷': '7', '۸': '8', '۹': '9',
+      '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4',
+      '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9',
+    };
+    return String(value ?? '').replace(/[۰-۹٠-٩]/g, (ch) => map[ch] ?? ch);
+  };
 
   open = signal(false);
   booting = signal(false);
@@ -98,6 +107,7 @@ export class LiveChatWidgetComponent implements OnInit, OnDestroy {
         this.open.set(v);
         this.syncBodyScrollLock();
         if (v) {
+          void this.liveChat.refreshOperators();
           this.scrollToBottom();
           this.refreshOperatorTooltips();
         }
@@ -358,6 +368,7 @@ export class LiveChatWidgetComponent implements OnInit, OnDestroy {
     return msg.sender_type === 'live_chat_visitor' || msg.sender_type === 'user' || msg.sender_type === 'metal_trader';
   }
 
+  /** Accepts 0938..., 938..., +98938..., 98938... → 09XXXXXXXXX */
   private normalizePhone(value: string): string {
     let phone = convertToEnglishNumbersUtil(String(value ?? '')).replace(/\D/g, '');
     if (phone.startsWith('98') && phone.length === 12) {

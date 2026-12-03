@@ -49,6 +49,10 @@ export class LiveChatService implements OnDestroy {
   private echo: Echo<any> | null = null;
   private conversationUnsub: (() => void) | null = null;
   private operatorsUnsub: (() => void) | null = null;
+  private operatorsPollTimer: ReturnType<typeof setInterval> | null = null;
+  private readonly onSocketConnected = (): void => {
+    void this.refreshOperators();
+  };
 
   readonly operators$ = new BehaviorSubject<LiveChatOperator[]>([]);
   readonly conversation$ = new BehaviorSubject<LiveChatConversation | null>(null);
@@ -158,15 +162,34 @@ export class LiveChatService implements OnDestroy {
     if (!this.echo || this.operatorsUnsub) return;
 
     const channel = this.echo.channel('live-chat.operators');
-    const handler = (payload: any) => {
-      this.operators$.next(payload?.operators ?? []);
+    const applyOperators = (payload: any) => {
+      const ops = payload?.operators ?? payload?.data?.operators ?? [];
+      this.operators$.next(Array.isArray(ops) ? ops : []);
     };
-    channel.listen('.operators.updated', handler);
+
+    channel.listen('.operators.updated', applyOperators);
+    channel.listen('operators.updated', applyOperators);
+
+    try {
+      this.echo.connector?.pusher?.connection?.bind('connected', this.onSocketConnected);
+    } catch { /* ignore */ }
+
+    // Fallback when websocket event is missed (tab background, reconnect lag).
+    this.operatorsPollTimer = setInterval(() => {
+      void this.refreshOperators();
+    }, 12000);
+
     this.operatorsUnsub = () => {
       try {
         channel.stopListening('.operators.updated');
+        channel.stopListening('operators.updated');
+        this.echo?.connector?.pusher?.connection?.unbind('connected', this.onSocketConnected);
         this.echo?.leave('live-chat.operators');
       } catch { /* ignore */ }
+      if (this.operatorsPollTimer) {
+        clearInterval(this.operatorsPollTimer);
+        this.operatorsPollTimer = null;
+      }
     };
   }
 
