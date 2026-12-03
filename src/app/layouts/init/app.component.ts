@@ -7,6 +7,7 @@ import {RouterOutlet} from '@angular/router';
 import {environment} from '../../../environments/environment';
 import {Title} from '@angular/platform-browser';
 import {PwaInstallBannerComponent} from '../../components/pwa-install-banner/pwa-install-banner.component';
+import {LiveChatWidgetComponent} from '../../components/live-chat-widget/live-chat-widget.component';
 import {DarkModeService} from '../../services/dark-mode.service';
 
 @Component({
@@ -16,6 +17,7 @@ import {DarkModeService} from '../../services/dark-mode.service';
   imports: [
     RouterOutlet,
     PwaInstallBannerComponent,
+    LiveChatWidgetComponent,
   ],
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './app.component.css'
